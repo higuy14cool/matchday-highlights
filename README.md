@@ -24,7 +24,16 @@ Node 18 or newer (uses the built-in `fetch`). No API key, no configuration.
 - **Search** by team, competition or channel.
 - **Official channels only** toggle to hide fan re-uploads and foreign-language
   broadcaster cuts.
-- Click any card to watch in a modal player; "Open on YouTube" is always there.
+- **Watch inside the app**: clicking a card opens an in-page theatre at the top
+  of the feed with the official YouTube embed, "Next clip" and a close button
+  (Esc works too). You never leave for YouTube unless you press "Open on
+  YouTube"; a compact card stays highlighted as "now playing".
+- **League stats**: tables for all three competitions (position, played, W/D/L,
+  goals, goal difference, points, European/relegation zones) with a short
+  summary per league, collapsible and capped in height.
+- **Fresh clips and new badges**: the feed checks YouTube again every 3 minutes
+  while the tab is visible, marks unseen clips "NEW" (tracked in
+  `localStorage`), and shows "Updated 2m ago". Stats re-check every 30 minutes.
 
 ## How it works
 
@@ -42,10 +51,15 @@ upload it, and caches each league for 10 minutes.
 | `GET /api/health` | Liveness plus supported league ids |
 | `GET /api/highlights?league=all\|pl\|laliga\|ucl` | Cached clips per league |
 | `GET /api/highlights?...&refresh=1` | Bypass the 10-minute cache |
+| `GET /api/standings?league=all\|pl\|laliga\|ucl` | League tables (30-minute cache) |
 
 Each clip: `id`, `title`, `channel`, `channelId`, `duration`,
 `durationSeconds`, `published`, `publishedMinutesAgo`, `thumbnail`, `url`,
 `official`.
+
+Standings come from the current-season Wikipedia pages via the MediaWiki
+`action=parse` API, parsed into rows by `lib/standings.js` and cached for 30
+minutes with a stale copy kept for when the page is unreachable.
 
 ## Good to know
 
@@ -57,5 +71,9 @@ Each clip: `id`, `title`, `channel`, `channelId`, `duration`,
   (`search.list`) — same data, different plumbing — or ask each rights holder.
 - Highlights are geo-restricted by the uploader in some countries, and the
   embed player honours that. Only clips with embedding enabled will play.
-- Nothing is stored: no accounts, no database, no analytics. The cache is a `Map`
+- Embedding does not bypass rights: if the rights holder disables the embed or
+  geo-blocks your country, the player shows YouTube's message instead. The
+  "Open on YouTube" link is the fallback.
+- Nothing is stored: no accounts, no database, no analytics. Only the ids of
+  clips you have already seen are kept in your browser's `localStorage`. The cache is a `Map`
   in memory and disappears when the server stops.

@@ -36,6 +36,39 @@
   </header>
 
   <main class="wrap">
+    <section id="stage" class="stage" aria-label="Now playing" hidden>
+      <div class="stage-head">
+        <span class="stage-now"><span class="live-dot" aria-hidden="true"></span>Now playing in MatchDay</span>
+        <button class="stage-close" id="stageClose" type="button" aria-label="Close player">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </button>
+      </div>
+      <div class="stage-frame">
+        <iframe id="stageFrame" title="Highlight video" src="about:blank" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+      <div class="stage-meta">
+        <div class="stage-copy">
+          <h2 id="stageTitle">—</h2>
+          <p id="stageSub" class="muted">—</p>
+        </div>
+        <div class="stage-actions">
+          <button class="btn btn-ghost" id="stageNext" type="button">Next clip</button>
+          <a id="stageLink" class="btn btn-ghost" href="#" target="_blank" rel="noopener noreferrer">Open on YouTube</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="stats" class="stats" aria-label="League stats" hidden>
+      <div class="stats-head">
+        <h2 id="statsTitle">League stats</h2>
+        <div class="stats-tools">
+          <span class="stats-source" id="statsSource"></span>
+          <button class="btn btn-ghost btn-sm" id="statsToggle" type="button" aria-expanded="true">Hide table</button>
+        </div>
+      </div>
+      <div class="stat-chips" id="statChips"></div>
+      <div class="stats-body" id="statsBody"></div>
+    </section>
     <nav class="tabs" id="tabs" aria-label="Competitions">
       <button class="tab is-active" data-league="all" type="button"><span class="dot dot-all"></span>All</button>
       <button class="tab" data-league="pl" type="button"><span class="dot dot-pl"></span>Premier League</button>
@@ -71,23 +104,6 @@
     </div>
   </footer>
 
-  <dialog id="player" class="player-dialog">
-    <div class="player-shell">
-      <div class="player-frame">
-        <iframe id="playerFrame" title="Highlight video" src="about:blank" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-      </div>
-      <div class="player-meta">
-        <div>
-          <h2 id="playerTitle">—</h2>
-          <p id="playerSub" class="muted">—</p>
-        </div>
-        <div class="player-actions">
-          <a id="playerLink" class="btn btn-ghost" href="#" target="_blank" rel="noopener noreferrer">Open on YouTube</a>
-          <button class="btn btn-ghost" id="playerClose" type="button">Close</button>
-        </div>
-      </div>
-    </div>
-  </dialog>
 
   <script src="/app.js" defer></script>
 </body>

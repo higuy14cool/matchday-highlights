@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const fixture = fs.readFileSync(path.join(__dirname, 'fixtures', 'search.html'), 'utf8');
+const standingsFixture = fs.readFileSync(path.join(__dirname, 'fixtures', 'standings.html'), 'utf8');
 
 // The server never talks to YouTube in tests: every upstream call gets the
 // same recorded search page.
@@ -12,6 +13,9 @@ const realFetch = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
   const url = String(input);
   if (url.startsWith('http://127.0.0.1')) return realFetch(input, init);
+  if (url.includes('wikipedia.org')) {
+    return Response.json({ parse: { text: standingsFixture } });
+  }
   return new Response(fixture, { status: 200, headers: { 'content-type': 'text/html' } });
 };
 
@@ -70,4 +74,36 @@ test('unknown /api routes 404 as JSON', async () => {
   const res = await fetch(`${base}/api/nope`);
   assert.equal(res.status, 404);
   assert.equal((await res.json()).error, 'not_found');
+});
+
+test('GET /api/standings returns the parsed league table', async () => {
+  const res = await fetch(`${base}/api/standings?league=pl&refresh=1`);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('cache-control'), 'no-store');
+  const body = await res.json();
+  const group = body.standings.pl;
+
+  assert.equal(group.name, 'Premier League');
+  assert.equal(group.error, undefined);
+  assert.equal(group.source, 'Wikipedia');
+  assert.equal(group.items.length, 4);
+  assert.deepEqual(group.items[0], {
+    position: 1,
+    team: 'Arsenal',
+    played: 13,
+    win: 9,
+    draw: 3,
+    loss: 1,
+    goalsFor: 20,
+    goalsAgainst: 10,
+    goalDifference: 10,
+    points: 30,
+  });
+  assert.equal(group.items[3].team, 'Newcastle United');
+});
+
+test('GET /api/standings rejects an unknown league', async () => {
+  const res = await fetch(`${base}/api/standings?league=seriea`);
+  assert.equal(res.status, 400);
+  assert.equal((await res.json()).error, 'unknown_league');
 });

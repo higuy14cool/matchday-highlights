@@ -3,6 +3,7 @@
 const path = require('node:path');
 const express = require('express');
 const { LEAGUES, fetchLeague } = require('./lib/youtube');
+const { fetchStandings } = require('./lib/standings');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -52,6 +53,33 @@ app.get('/api/highlights', async (req, res) => {
 
   res.set('Cache-Control', 'no-store');
   res.json({ leagues: Object.fromEntries(entries) });
+});
+
+
+app.get('/api/standings', async (req, res) => {
+  const requested = String(req.query.league || 'all');
+  const force = req.query.refresh === '1';
+  const ids = requested === 'all' ? [...VALID] : [requested];
+
+  if (ids.some((id) => !VALID.has(id))) {
+    return res.status(400).json({
+      error: 'unknown_league',
+      message: `league must be one of: all, ${[...VALID].join(', ')}`,
+    });
+  }
+
+  const entries = await Promise.all(
+    ids.map(async (id) => {
+      try {
+        return [id, await fetchStandings(id, { force })];
+      } catch (err) {
+        return [id, { league: id, name: LEAGUES[id].name, items: [], error: err.message }];
+      }
+    })
+  );
+
+  res.set('Cache-Control', 'no-store');
+  res.json({ standings: Object.fromEntries(entries) });
 });
 
 app.use('/api', (req, res) => {
