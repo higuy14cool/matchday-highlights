@@ -1,0 +1,23 @@
+{
+  "name": "matchday-highlights",
+  "version": "1.0.0",
+  "description": "Premier League, La Liga and Champions League highlights aggregator using official YouTube embeds",
+  "main": "server.js",
+  "directories": {
+    "lib": "lib",
+    "test": "test"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^4.22.3"
+  },
+  "private": true
+}
