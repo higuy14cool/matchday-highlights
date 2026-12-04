@@ -44,6 +44,7 @@ const el = {
 
 const LEAGUE_ORDER = ['pl', 'laliga', 'ucl'];
 const LEAGUE_SHORT = { pl: 'Premier League', laliga: 'La Liga', ucl: 'Champions League' };
+const LEAGUE_BADGE = { pl: 'PL', laliga: 'LaLiga', ucl: 'UCL' };
 
 const normalize = (text) =>
   text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -72,7 +73,7 @@ function skeletons(n = 8) {
 function allClips() {
   if (!state.data) return [];
   return LEAGUE_ORDER.flatMap((id) =>
-    (state.data.leagues[id]?.items || []).map((video) => ({ ...video, leagueId: id, leagueShort: LEAGUE_SHORT[id] }))
+    (state.data.leagues[id]?.items || []).map((video) => ({ ...video, leagueId: id, leagueShort: LEAGUE_SHORT[id], leagueBadge: LEAGUE_BADGE[id] }))
   );
 }
 
@@ -112,7 +113,7 @@ function card(video) {
     <div class="card-body">
       <h3 class="card-title"></h3>
       <div class="card-meta">
-        <span class="league-pill league-${video.leagueId}">${video.leagueShort}</span>
+        <span class="league-pill league-${video.leagueId}">${video.leagueBadge}</span>
         <span class="card-channel"></span>
         <span class="sep">·</span>
         <span>${relativeTime(video.publishedMinutesAgo) || video.published || ''}</span>
@@ -250,8 +251,8 @@ function play(video) {
   el.frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.id)}?${params}`;
   el.stageTitle.textContent = video.title;
   const age = relativeTime(video.publishedMinutesAgo) || video.published || '';
-  const parts = [video.leagueShort];
-  if (video.channel && video.channel !== video.leagueShort) parts.push(video.channel);
+  const parts = [LEAGUE_SHORT[video.leagueId] || video.leagueShort];
+  if (video.channel && video.channel !== parts[0]) parts.push(video.channel);
   if (age) parts.push(age);
   el.stageSub.textContent = parts.join(' · ');
   el.stageLink.href = video.url;
