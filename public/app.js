@@ -1,6 +1,21 @@
 'use strict';
 
 const SEEN_KEY = 'matchday:seen';
+// On a static host (GitHub Pages) there is no /api: the same shapes are read
+// from snapshots written by scripts/snapshot.js.
+const SNAPSHOT = { highlights: 'data/highlights.json', standings: 'data/standings.json' };
+
+async function fetchJSON(apiPath, snapshotPath) {
+  try {
+    const res = await fetch(apiPath, { headers: { Accept: 'application/json' } });
+    if (res.ok) return res.json();
+  } catch {
+    /* no server here: fall through to the snapshot */
+  }
+  const res = await fetch(`${snapshotPath}?v=${Date.now()}`, { headers: { Accept: 'application/json' } });
+  if (!res.ok) throw new Error(`data unavailable (${res.status})`);
+  return res.json();
+}
 const AUTO_REFRESH_MS = 3 * 60 * 1000;
 
 const state = {
@@ -215,11 +230,10 @@ async function load({ force = false, silent = false } = {}) {
   }
 
   try {
-    const res = await fetch(`/api/highlights?league=all${force ? '&refresh=1' : ''}`, {
-      headers: { Accept: 'application/json' },
-    });
-    if (!res.ok) throw new Error(`Server responded ${res.status}`);
-    const payload = await res.json();
+    const payload = await fetchJSON(
+      `api/highlights?league=all${force ? '&refresh=1' : ''}`,
+      SNAPSHOT.highlights
+    );
     state.data = payload;
     const added = trackNew(allClips());
     render();
@@ -388,11 +402,10 @@ async function loadStandings({ force = false } = {}) {
   if (state.statsLoading) return;
   state.statsLoading = true;
   try {
-    const res = await fetch(`/api/standings?league=all${force ? '&refresh=1' : ''}`, {
-      headers: { Accept: 'application/json' },
-    });
-    if (!res.ok) throw new Error(`Server responded ${res.status}`);
-    const payload = await res.json();
+    const payload = await fetchJSON(
+      `api/standings?league=all${force ? '&refresh=1' : ''}`,
+      SNAPSHOT.standings
+    );
     state.standings = { ...payload, at: Date.now() };
   } catch (err) {
     el.statsSource.textContent = `Tables unavailable (${err.message})`;

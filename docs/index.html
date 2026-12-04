@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MatchDay — Premier League, La Liga &amp; Champions League highlights</title>
+  <meta name="description" content="The latest official highlights from the Premier League, La Liga and the UEFA Champions League, all in one place." />
+  <link rel="preconnect" href="https://i.ytimg.com" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2316a34a'/><text x='32' y='44' font-size='34' font-family='system-ui' font-weight='800' text-anchor='middle' fill='white'>M</text></svg>" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 7.5l3 2.2-1.1 3.6h-3.8L9 9.7z"></path>
+            <path d="M12 3v4.5M20.5 9.7l-5.5-2M3.5 9.7l5.5-2M7.6 20l1.4-4.7M16.4 20L15 15.3"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>MatchDay</h1>
+          <p class="tagline">Premier League · La Liga · Champions League highlights</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="updated" id="updated" aria-live="polite"></span>
+        <button class="btn btn-ghost" id="refresh" type="button" title="Fetch the newest highlights">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"></path><path d="M21 3v6h-6"></path></svg>
+          Refresh
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="stage" class="stage" aria-label="Now playing" hidden>
+      <div class="stage-head">
+        <span class="stage-now"><span class="live-dot" aria-hidden="true"></span>Now playing in MatchDay</span>
+        <button class="stage-close" id="stageClose" type="button" aria-label="Close player">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </button>
+      </div>
+      <div class="stage-frame">
+        <iframe id="stageFrame" title="Highlight video" src="about:blank" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+      <div class="stage-meta">
+        <div class="stage-copy">
+          <h2 id="stageTitle">—</h2>
+          <p id="stageSub" class="muted">—</p>
+        </div>
+        <div class="stage-actions">
+          <button class="btn btn-ghost" id="stageNext" type="button">Next clip</button>
+          <a id="stageLink" class="btn btn-ghost" href="#" target="_blank" rel="noopener noreferrer">Open on YouTube</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="stats" class="stats" aria-label="League stats" hidden>
+      <div class="stats-head">
+        <h2 id="statsTitle">League stats</h2>
+        <div class="stats-tools">
+          <span class="stats-source" id="statsSource"></span>
+          <button class="btn btn-ghost btn-sm" id="statsToggle" type="button" aria-expanded="true">Hide table</button>
+        </div>
+      </div>
+      <div class="stat-chips" id="statChips"></div>
+      <div class="stats-body" id="statsBody"></div>
+    </section>
+    <nav class="tabs" id="tabs" aria-label="Competitions">
+      <button class="tab is-active" data-league="all" type="button"><span class="dot dot-all"></span>All</button>
+      <button class="tab" data-league="pl" type="button"><span class="dot dot-pl"></span>Premier League</button>
+      <button class="tab" data-league="laliga" type="button"><span class="dot dot-laliga"></span>La Liga</button>
+      <button class="tab" data-league="ucl" type="button"><span class="dot dot-ucl"></span>Champions League</button>
+      <span class="tab-count" id="count"></span>
+    </nav>
+
+    <div class="toolbar">
+      <label class="search">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <input id="search" type="search" placeholder="Search teams or matches…" autocomplete="off" />
+      </label>
+      <label class="toggle">
+        <input type="checkbox" id="officialOnly" />
+        <span class="switch" aria-hidden="true"></span>
+        Official channels only
+      </label>
+    </div>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+    <section id="grid" class="grid" aria-label="Highlight videos"></section>
+    <div id="empty" class="empty" hidden>
+      <h2>No highlights here yet</h2>
+      <p id="emptyText">Try another competition or clear your search.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>All clips are played through the official YouTube embed player. MatchDay does not host or download video.</p>
+      <p class="muted">Highlights are supplied by the competitions and broadcasters on YouTube.</p>
+    </div>
+  </footer>
+
+
+  <script src="app.js" defer></script>
+</body>
+</html>
