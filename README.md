@@ -17,6 +17,24 @@ npm test           # unit + API tests (no network needed)
 
 Node 18 or newer (uses the built-in `fetch`). No API key, no configuration.
 
+## Deploy it
+
+The pages are static, but clips and tables are fetched by the server at request
+time, so the app needs a running Node process - GitHub Pages alone cannot host
+it.
+
+- **Render**: *New → Blueprint*, pick this repository and apply. `render.yaml`
+  sets the free plan, `npm ci --omit=dev`, `npm start` and a `/api/health`
+  check; the first build takes a couple of minutes and free instances sleep
+  after a while idle.
+- **Docker** (anywhere with a daemon):
+  ```bash
+  docker build -t matchday .
+  docker run -p 3000:3000 matchday
+  ```
+- **Any Node host**: `npm ci --omit=dev && PORT=3000 npm start`. The server
+  reads `PORT` from the environment.
+
 ## What you get
 
 - **Three competitions**: Premier League, La Liga, Champions League, plus an

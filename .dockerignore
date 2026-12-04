@@ -1,0 +1,7 @@
+node_modules
+.git
+.agent_tmp
+test
+*.zip
+*.log
+.env
