@@ -57,9 +57,11 @@ const el = {
   statsBody: document.getElementById('statsBody'),
 };
 
-const LEAGUE_ORDER = ['pl', 'laliga', 'ucl'];
-const LEAGUE_SHORT = { pl: 'Premier League', laliga: 'La Liga', ucl: 'Champions League' };
-const LEAGUE_BADGE = { pl: 'PL', laliga: 'LaLiga', ucl: 'UCL' };
+const LEAGUE_ORDER = ['pl', 'laliga', 'ucl', 'afc'];
+const LEAGUE_SHORT = { pl: 'Premier League', laliga: 'La Liga', ucl: 'Champions League', afc: 'AFC Asian Cup' };
+const LEAGUE_BADGE = { pl: 'PL', laliga: 'LaLiga', ucl: 'UCL', afc: 'AFC' };
+// Knockout competitions have no league table to show.
+const CUP_LEAGUES = new Set(['afc']);
 
 const normalize = (text) =>
   text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -312,6 +314,9 @@ function zoneClass(leagueId, position) {
 }
 
 function tableMarkup(leagueId, group) {
+  if (CUP_LEAGUES.has(leagueId)) {
+    return '<p class="stats-empty">The AFC Asian Cup is a knockout tournament, so there is no league table — the highlights above run from the qualifiers to the finals.</p>';
+  }
   if (!group) return '<p class="stats-empty">Loading table…</p>';
   if (group.error && !group.items?.length) {
     return `<p class="stats-empty">Table unavailable right now (${group.error}). Highlights still work.</p>`;
@@ -353,9 +358,11 @@ function leagueCard(leagueId) {
         <h3><span class="dot dot-${leagueId}"></span>${LEAGUE_SHORT[leagueId]}</h3>
         <span class="summary-count">${clips.length} clips</span>
       </header>
-      ${leader ? `<p class="summary-leader">${leader.team} lead on ${leader.points} pts after ${leader.played} games</p>` : '<p class="summary-leader muted">Table loading…</p>'}
+      ${CUP_LEAGUES.has(leagueId)
+        ? '<p class="summary-leader muted">Knockout cup · qualifiers and finals</p><ol class="mini-table"></ol>'
+        : `${leader ? `<p class="summary-leader">${leader.team} lead on ${leader.points} pts after ${leader.played} games</p>` : '<p class="summary-leader muted">Table loading…</p>'}
       <ol class="mini-table">${top}</ol>
-      <button class="btn btn-ghost btn-sm" type="button" data-goto="${leagueId}">Full table</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-goto="${leagueId}">Full table</button>`}
     </article>`;
 }
 
@@ -375,9 +382,11 @@ function renderStats() {
   ), Infinity);
 
   const group = state.standings?.standings?.[state.league];
-  el.statsSource.textContent = state.standings
-    ? `${group?.season || state.standings.standings?.pl?.season || ''} table · Wikipedia${group?.stale ? ' · saved copy' : ''}`
-    : 'Loading tables…';
+  el.statsSource.textContent = CUP_LEAGUES.has(state.league)
+    ? 'Cup competition · no table'
+    : state.standings
+      ? `${group?.season || state.standings.standings?.pl?.season || ''} table · Wikipedia${group?.stale ? ' · saved copy' : ''}`
+      : 'Loading tables…';
 
   const chips = [
     chip('Clips', String(clips.length)),

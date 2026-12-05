@@ -9,6 +9,7 @@
   --pl: #a855f7;
   --laliga: #ef4444;
   --ucl: #3b82f6;
+  --afc: #14b8a6;
   --radius: 16px;
   --shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.9);
 }
@@ -86,10 +87,11 @@ body {
 .tab:hover { color: var(--text); background: var(--surface); }
 .tab.is-active { color: var(--text); background: var(--surface-2); border-color: var(--line); }
 .dot { width: 8px; height: 8px; border-radius: 50%; }
-.dot-all { background: linear-gradient(120deg, var(--pl), var(--laliga), var(--ucl)); }
+.dot-all { background: linear-gradient(120deg, var(--pl), var(--laliga), var(--ucl), var(--afc)); }
 .dot-pl { background: var(--pl); }
 .dot-laliga { background: var(--laliga); }
 .dot-ucl { background: var(--ucl); }
+.dot-afc { background: var(--afc); }
 .tab-count { margin-left: auto; color: var(--muted); font-size: .78rem; }
 @media (max-width: 640px) { .tab-count { display: none; } }
 

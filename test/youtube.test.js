@@ -75,6 +75,42 @@ test('isHighlight rejects archived seasons and stale uploads', () => {
   assert.equal(isHighlight(video({ publishedMinutesAgo: 60 * 24 * 90 }), 'pl'), false);
 });
 
+test('isHighlight covers the AFC Asian Cup finals and qualifiers', () => {
+  const final = video({
+    title: '#AsianCup2023 | Semi-final : Islamic Republic Of Iran 2 - 3 Qatar',
+    channel: 'AFC Asian Cup',
+    publishedMinutesAgo: 60 * 24 * 700,
+  });
+  assert.equal(isHighlight(final, 'afc'), true, 'scoreline finals from the AFC channel');
+  assert.equal(isHighlight(final, 'pl'), false, 'a scoreline alone is not a Premier League clip');
+
+  const qualifier = video({
+    title: 'India 1-2 Singapore | AFC Asian Cup 2027 Qualifiers Final Round Group C | Match Highlights',
+    channel: 'Indian Football',
+    official: false,
+    publishedMinutesAgo: 60 * 24 * 200,
+  });
+  assert.equal(isHighlight(qualifier, 'afc'), true, 'qualifier highlights');
+
+  // The latest finals stay until the next edition, but not older tournaments.
+  assert.equal(
+    isHighlight(video({ title: 'AFC Asian Cup 2019 final highlights', channel: 'AFC Asian Cup', publishedMinutesAgo: 60 * 24 * 900 }), 'afc'),
+    false
+  );
+});
+
+test('isHighlight keeps other AFC competitions out of the Asian Cup feed', () => {
+  const titles = [
+    "JAPAN CLINCH 3RD TITLE | Highlights AFC Women's Asian Cup",
+    'U23 CHAMPIONS: JAPAN defend their crown! | China PR - Japan | Highlights | AFC U23 Asian Cup',
+    'AFC Futsal Asian Cup 2026 final highlights',
+    'JAPAN FIRST to book World Cup spot! | Japan - Bahrain | Highlights #AsianQualifiers - Road To 26',
+  ];
+  for (const title of titles) {
+    assert.equal(isHighlight(video({ title, channel: 'AFC Asian Cup', publishedMinutesAgo: 600 }), 'afc'), false, title);
+  }
+});
+
 test('isHighlight keeps leagues apart', () => {
   const laLiga = video({ title: 'Real Madrid 2-1 Barcelona | LaLiga Highlights', channel: 'LALIGA EA SPORTS' });
   assert.equal(isHighlight(laLiga, 'pl'), false);
