@@ -1,6 +1,6 @@
 # MatchDay Highlights
 
-One feed for Premier League, La Liga, UEFA Champions League and AFC Asian Cup match highlights.
+One feed for Premier League, La Liga, UEFA Champions League and AFC Asian Cup match highlights, plus an archive tab for the 1977 FIFA World Youth Championship.
 
 MatchDay collects recent highlights posted on YouTube by the competitions, the
 clubs and the broadcasters, then plays them in the official YouTube embed
@@ -47,10 +47,14 @@ Two shapes, same UI:
 
 ## What you get
 
-- **Four competitions**: Premier League, La Liga, Champions League and the AFC
-  Asian Cup, plus an "All" tab sorted by recency. The Asian Cup feed mixes the
-  qualifiers with the finals: it is a knockout cup played every few years, so
-  the latest edition stays until the next one, and it has no league table.
+- **Four live competitions**: Premier League, La Liga, Champions League and the
+  AFC Asian Cup, plus an "All" tab sorted by recency. The Asian Cup feed mixes
+  the qualifiers with the finals: it is a knockout cup played every few years,
+  so the latest edition stays until the next one, and it has no league table.
+- **Archive tab**: the 1977 FIFA World Youth Championship (Tunisia), the first
+  edition of the U-20 World Cup. It is a separate tab rather than part of "All",
+  keeps footage of any age, and has no table — what appears is whatever fans
+  have re-uploaded over the years, in English, Spanish, Italian and Russian.
 - **Search** by team, competition or channel.
 - **Official channels only** toggle to hide fan re-uploads and foreign-language
   broadcaster cuts.

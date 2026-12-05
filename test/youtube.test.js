@@ -111,6 +111,47 @@ test('isHighlight keeps other AFC competitions out of the Asian Cup feed', () =>
   }
 });
 
+test('isHighlight keeps 1977 World Youth archive footage', () => {
+  const resumen = video({
+    title: 'Resumen copa mundial sub 20 Tunez 1977',
+    channel: 'Rafita Hmix Ball',
+    official: false,
+    publishedMinutesAgo: 60 * 24 * 365 * 6,
+  });
+  assert.equal(isHighlight(resumen, 'wyc77'), true, 'fan resumen from 1977');
+  assert.equal(isHighlight(resumen, 'pl'), false, 'the archive does not leak into other feeds');
+
+  const parts = video({
+    title: '1977 (July 10) USSR 2 -Mexico 2 (Under 20 World Cup) (Part 1)',
+    channel: 'sp1873',
+    durationSeconds: 278,
+    publishedMinutesAgo: 60 * 24 * 365 * 13,
+  });
+  assert.equal(isHighlight(parts, 'wyc77'), true);
+
+  // Live leagues still refuse anything this old.
+  assert.equal(isHighlight(resumen, 'laliga'), false);
+});
+
+test('isHighlight drops noise from the 1977 archive', () => {
+  const noise = [
+    'FIFA U-20 World Cup ALL FINAL Matches Result (1977-2025)',
+    'FIFA World Cup U-20 1977 in Countryballs',
+    'ESTADIOS del MUNDIAL SUB-20 de TUNEZ 1977',
+    '1977 Yugoslavia - USSR 0-2 International youth football tournament',
+    '1977 FIFA World Youth Championship Soviet Union v. Mexico (Final)',
+    '1977 Friendly - East Germany v. Soviet Union (highlights)',
+  ];
+  const durations = [131, 166, 81, 610, 5986, 312];
+  noise.forEach((title, i) => {
+    assert.equal(
+      isHighlight(video({ title, channel: 'sp1873', durationSeconds: durations[i], publishedMinutesAgo: 60 * 24 * 365 * 8 }), 'wyc77'),
+      false,
+      title
+    );
+  });
+});
+
 test('isHighlight keeps leagues apart', () => {
   const laLiga = video({ title: 'Real Madrid 2-1 Barcelona | LaLiga Highlights', channel: 'LALIGA EA SPORTS' });
   assert.equal(isHighlight(laLiga, 'pl'), false);

@@ -39,7 +39,7 @@ test('GET /api/health reports the supported leagues', async () => {
   assert.equal(res.status, 200);
   const body = await res.json();
   assert.equal(body.ok, true);
-  assert.deepEqual(body.leagues.sort(), ['afc', 'laliga', 'pl', 'ucl']);
+  assert.deepEqual(body.leagues.sort(), ['afc', 'laliga', 'pl', 'ucl', 'wyc77']);
 });
 
 test('GET /api/highlights returns parsed, de-duplicated clips', async () => {
