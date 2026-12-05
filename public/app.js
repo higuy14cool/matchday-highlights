@@ -57,24 +57,11 @@ const el = {
   statsBody: document.getElementById('statsBody'),
 };
 
-const LEAGUE_ORDER = ['pl', 'laliga', 'ucl', 'afc', 'wyc77'];
-const LEAGUE_SHORT = {
-  pl: 'Premier League', laliga: 'La Liga', ucl: 'Champions League',
-  afc: 'AFC Asian Cup', wyc77: 'World Youth 1977',
-};
-const LEAGUE_BADGE = { pl: 'PL', laliga: 'LaLiga', ucl: 'UCL', afc: 'AFC', wyc77: '1977' };
-// Knockout cups and archive editions have no current league table to show.
-const NO_TABLE_LEAGUES = new Set(['afc', 'wyc77']);
-const NO_TABLE_LABEL = {
-  afc: 'Knockout cup · qualifiers and finals',
-  wyc77: 'Archive edition · Tunisia 1977',
-};
-const NO_TABLE_NOTE = {
-  afc: 'The AFC Asian Cup is a knockout tournament, so there is no league table — the highlights above run from the qualifiers to the finals.',
-  wyc77: 'The 1977 FIFA World Youth Championship in Tunisia is an archive edition: no table, and only the footage fans have re-uploaded to YouTube over the years is available.',
-};
-// Archive editions stay out of the "All" feed, which is for current highlights.
-const ARCHIVE_LEAGUES = new Set(['wyc77']);
+const LEAGUE_ORDER = ['pl', 'laliga', 'ucl', 'afc'];
+const LEAGUE_SHORT = { pl: 'Premier League', laliga: 'La Liga', ucl: 'Champions League', afc: 'AFC Asian Cup' };
+const LEAGUE_BADGE = { pl: 'PL', laliga: 'LaLiga', ucl: 'UCL', afc: 'AFC' };
+// Knockout competitions have no league table to show.
+const CUP_LEAGUES = new Set(['afc']);
 
 const normalize = (text) =>
   text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -110,7 +97,6 @@ function allClips() {
 function visibleItems() {
   let items = allClips();
   if (state.league !== 'all') items = items.filter((video) => video.leagueId === state.league);
-  else items = items.filter((video) => !ARCHIVE_LEAGUES.has(video.leagueId));
   if (state.officialOnly) items = items.filter((video) => video.official);
   const query = normalize(state.query.trim());
   if (query) {
@@ -328,8 +314,8 @@ function zoneClass(leagueId, position) {
 }
 
 function tableMarkup(leagueId, group) {
-  if (NO_TABLE_LEAGUES.has(leagueId)) {
-    return `<p class="stats-empty">${NO_TABLE_NOTE[leagueId]}</p>`;
+  if (CUP_LEAGUES.has(leagueId)) {
+    return '<p class="stats-empty">The AFC Asian Cup is a knockout tournament, so there is no league table — the highlights above run from the qualifiers to the finals.</p>';
   }
   if (!group) return '<p class="stats-empty">Loading table…</p>';
   if (group.error && !group.items?.length) {
@@ -372,8 +358,8 @@ function leagueCard(leagueId) {
         <h3><span class="dot dot-${leagueId}"></span>${LEAGUE_SHORT[leagueId]}</h3>
         <span class="summary-count">${clips.length} clips</span>
       </header>
-      ${NO_TABLE_LEAGUES.has(leagueId)
-        ? `<p class="summary-leader muted">${NO_TABLE_LABEL[leagueId]}</p><ol class="mini-table"></ol>`
+      ${CUP_LEAGUES.has(leagueId)
+        ? '<p class="summary-leader muted">Knockout cup · qualifiers and finals</p><ol class="mini-table"></ol>'
         : `${leader ? `<p class="summary-leader">${leader.team} lead on ${leader.points} pts after ${leader.played} games</p>` : '<p class="summary-leader muted">Table loading…</p>'}
       <ol class="mini-table">${top}</ol>
       <button class="btn btn-ghost btn-sm" type="button" data-goto="${leagueId}">Full table</button>`}
@@ -386,9 +372,7 @@ function renderStats() {
     return;
   }
   el.stats.hidden = false;
-  const ids = state.league === 'all'
-    ? LEAGUE_ORDER.filter((id) => !ARCHIVE_LEAGUES.has(id))
-    : [state.league];
+  const ids = state.league === 'all' ? LEAGUE_ORDER : [state.league];
   el.statsTitle.textContent = state.league === 'all' ? 'League stats' : LEAGUE_SHORT[state.league];
 
   const clips = allClips().filter((video) => ids.includes(video.leagueId));
@@ -398,8 +382,8 @@ function renderStats() {
   ), Infinity);
 
   const group = state.standings?.standings?.[state.league];
-  el.statsSource.textContent = NO_TABLE_LEAGUES.has(state.league)
-    ? (state.league === 'afc' ? 'Cup competition · no table' : 'Archive edition · no table')
+  el.statsSource.textContent = CUP_LEAGUES.has(state.league)
+    ? 'Cup competition · no table'
     : state.standings
       ? `${group?.season || state.standings.standings?.pl?.season || ''} table · Wikipedia${group?.stale ? ' · saved copy' : ''}`
       : 'Loading tables…';
@@ -417,8 +401,7 @@ function renderStats() {
   el.statsToggle.setAttribute('aria-expanded', String(state.statsOpen));
 
   if (state.league === 'all') {
-    const summaries = LEAGUE_ORDER.filter((id) => !ARCHIVE_LEAGUES.has(id));
-    el.statsBody.innerHTML = `<div class="summary-grid">${summaries.map(leagueCard).join('')}</div>`;
+    el.statsBody.innerHTML = `<div class="summary-grid">${LEAGUE_ORDER.map(leagueCard).join('')}</div>`;
   } else {
     el.statsBody.innerHTML = tableMarkup(state.league, group);
   }
