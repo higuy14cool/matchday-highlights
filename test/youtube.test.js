@@ -111,6 +111,31 @@ test('isHighlight keeps other AFC competitions out of the Asian Cup feed', () =>
   }
 });
 
+test('isHighlight keeps the 2019 and latest Super Cup finals', () => {
+  const year = new Date().getMonth() >= 7 ? new Date().getFullYear() : new Date().getFullYear() - 1;
+  const keep = (title, channel = 'Liverpool FC', extra = {}) => isHighlight(
+    video({ title, channel, publishedMinutesAgo: 60 * 24 * 365 * 6, ...extra }),
+    'supercup'
+  );
+
+  assert.equal(keep('Super Cup Highlights | Penalty-hero Adrian secures Reds win in Istanbul'), true);
+  assert.equal(keep('Liverpool win the UEFA Super Cup on penalties'), true, 'team name, no year');
+  assert.equal(keep(`PSG 2-1 Aston Villa | UEFA Super Cup ${year} Highlights`, 'Aston Villa Football Club'), true);
+  assert.equal(keep('PSG 2-1 Aston Villa | UEFA Super Cup Highlights'), true, 'latest final, no year');
+
+  // Other editions between 2019 and now.
+  assert.equal(keep('PSG 2-2 Spurs (Pens 4-3) | UEFA Super Cup Highlights', 'Tottenham Hotspur'), false);
+  assert.equal(keep('Chelsea v Villarreal | Kepa To The Rescue', 'TNT Sports Football'), false);
+  assert.equal(keep('Man City v Sevilla | Super Cup Highlights', 'TNT Sports Football'), false);
+  assert.equal(keep('UEFA Super Cup 2022 final highlights Real Madrid Frankfurt', 'UEFA'), false);
+  // Other competitions, compilations, cartoons and games.
+  assert.equal(keep('HIGHLIGHTS | FC BARCELONA 3 vs 2 REAL MADRID | SPANISH SUPER CUP FINAL', 'FC Barcelona'), false);
+  assert.equal(keep('Borussia Dortmund - Bayern | Franz-Beckenbauer-Supercup', 'sportstudio'), false);
+  assert.equal(keep('UEFA Super Cup All Finals (1998-2024)', 'DNAFootball', { durationSeconds: 1827 }), false);
+  assert.equal(keep('LIVERPOOL - SUPER CUP WINNERS! Penalty Shoot-Out vs Chelsea', '442oons'), false);
+  assert.equal(keep('Uefa Super Cup 2019 Liverpool vs Chelsea 2-2 All Goals', 'My Funny Games Builder'), false);
+});
+
 test('isHighlight keeps leagues apart', () => {
   const laLiga = video({ title: 'Real Madrid 2-1 Barcelona | LaLiga Highlights', channel: 'LALIGA EA SPORTS' });
   assert.equal(isHighlight(laLiga, 'pl'), false);

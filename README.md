@@ -1,6 +1,6 @@
 # MatchDay Highlights
 
-One feed for Premier League, La Liga, UEFA Champions League and AFC Asian Cup match highlights.
+One feed for Premier League, La Liga, UEFA Champions League and AFC Asian Cup match highlights, plus the 2019 and latest UEFA Super Cup finals.
 
 MatchDay collects recent highlights posted on YouTube by the competitions, the
 clubs and the broadcasters, then plays them in the official YouTube embed
@@ -51,6 +51,10 @@ Two shapes, same UI:
   Asian Cup, plus an "All" tab sorted by recency. The Asian Cup feed mixes the
   qualifiers with the finals: it is a knockout cup played every few years, so
   the latest edition stays until the next one, and it has no league table.
+- **UEFA Super Cup tab**: the two finals you asked for — Istanbul 2019
+  (Liverpool 2-2 Chelsea, 5-4 on penalties) and the most recent edition. A single
+  match each August, so it has no table and stays out of the "All" feed; the
+  latest edition is picked automatically once August passes.
 - **Search** by team, competition or channel.
 - **Official channels only** toggle to hide fan re-uploads and foreign-language
   broadcaster cuts.

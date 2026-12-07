@@ -57,11 +57,21 @@ const el = {
   statsBody: document.getElementById('statsBody'),
 };
 
-const LEAGUE_ORDER = ['pl', 'laliga', 'ucl', 'afc'];
-const LEAGUE_SHORT = { pl: 'Premier League', laliga: 'La Liga', ucl: 'Champions League', afc: 'AFC Asian Cup' };
-const LEAGUE_BADGE = { pl: 'PL', laliga: 'LaLiga', ucl: 'UCL', afc: 'AFC' };
-// Knockout competitions have no league table to show.
-const CUP_LEAGUES = new Set(['afc']);
+const LEAGUE_ORDER = ['pl', 'laliga', 'ucl', 'afc', 'supercup'];
+const LEAGUE_SHORT = {
+  pl: 'Premier League', laliga: 'La Liga', ucl: 'Champions League',
+  afc: 'AFC Asian Cup', supercup: 'UEFA Super Cup',
+};
+const LEAGUE_BADGE = { pl: 'PL', laliga: 'LaLiga', ucl: 'UCL', afc: 'AFC', supercup: 'SC' };
+// Knockout competitions and single finals have no league table to show.
+const CUP_LEAGUES = new Set(['afc', 'supercup']);
+const CUP_LABEL = { afc: 'Knockout cup · qualifiers and finals', supercup: 'Two finals · 2019 and the latest' };
+const CUP_NOTE = {
+  afc: 'The AFC Asian Cup is a knockout tournament, so there is no league table — the highlights above run from the qualifiers to the finals.',
+  supercup: 'The UEFA Super Cup is a single match each August, so there is no table — this tab carries the 2019 final in Istanbul and the most recent one.',
+};
+// Single finals stay out of the "All" feed, which is for the weekly competitions.
+const STANDALONE_LEAGUES = new Set(['supercup']);
 
 const normalize = (text) =>
   text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -97,6 +107,7 @@ function allClips() {
 function visibleItems() {
   let items = allClips();
   if (state.league !== 'all') items = items.filter((video) => video.leagueId === state.league);
+  else items = items.filter((video) => !STANDALONE_LEAGUES.has(video.leagueId));
   if (state.officialOnly) items = items.filter((video) => video.official);
   const query = normalize(state.query.trim());
   if (query) {
@@ -315,7 +326,7 @@ function zoneClass(leagueId, position) {
 
 function tableMarkup(leagueId, group) {
   if (CUP_LEAGUES.has(leagueId)) {
-    return '<p class="stats-empty">The AFC Asian Cup is a knockout tournament, so there is no league table — the highlights above run from the qualifiers to the finals.</p>';
+    return `<p class="stats-empty">${CUP_NOTE[leagueId]}</p>`;
   }
   if (!group) return '<p class="stats-empty">Loading table…</p>';
   if (group.error && !group.items?.length) {
@@ -359,7 +370,7 @@ function leagueCard(leagueId) {
         <span class="summary-count">${clips.length} clips</span>
       </header>
       ${CUP_LEAGUES.has(leagueId)
-        ? '<p class="summary-leader muted">Knockout cup · qualifiers and finals</p><ol class="mini-table"></ol>'
+        ? `<p class="summary-leader muted">${CUP_LABEL[leagueId]}</p><ol class="mini-table"></ol>`
         : `${leader ? `<p class="summary-leader">${leader.team} lead on ${leader.points} pts after ${leader.played} games</p>` : '<p class="summary-leader muted">Table loading…</p>'}
       <ol class="mini-table">${top}</ol>
       <button class="btn btn-ghost btn-sm" type="button" data-goto="${leagueId}">Full table</button>`}
@@ -372,7 +383,9 @@ function renderStats() {
     return;
   }
   el.stats.hidden = false;
-  const ids = state.league === 'all' ? LEAGUE_ORDER : [state.league];
+  const ids = state.league === 'all'
+    ? LEAGUE_ORDER.filter((id) => !STANDALONE_LEAGUES.has(id))
+    : [state.league];
   el.statsTitle.textContent = state.league === 'all' ? 'League stats' : LEAGUE_SHORT[state.league];
 
   const clips = allClips().filter((video) => ids.includes(video.leagueId));
@@ -383,7 +396,7 @@ function renderStats() {
 
   const group = state.standings?.standings?.[state.league];
   el.statsSource.textContent = CUP_LEAGUES.has(state.league)
-    ? 'Cup competition · no table'
+    ? (state.league === 'afc' ? 'Cup competition · no table' : 'Single match · no table')
     : state.standings
       ? `${group?.season || state.standings.standings?.pl?.season || ''} table · Wikipedia${group?.stale ? ' · saved copy' : ''}`
       : 'Loading tables…';
@@ -401,7 +414,8 @@ function renderStats() {
   el.statsToggle.setAttribute('aria-expanded', String(state.statsOpen));
 
   if (state.league === 'all') {
-    el.statsBody.innerHTML = `<div class="summary-grid">${LEAGUE_ORDER.map(leagueCard).join('')}</div>`;
+    const summaries = LEAGUE_ORDER.filter((id) => !STANDALONE_LEAGUES.has(id));
+    el.statsBody.innerHTML = `<div class="summary-grid">${summaries.map(leagueCard).join('')}</div>`;
   } else {
     el.statsBody.innerHTML = tableMarkup(state.league, group);
   }

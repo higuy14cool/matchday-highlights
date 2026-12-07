@@ -10,6 +10,7 @@
   --laliga: #ef4444;
   --ucl: #3b82f6;
   --afc: #14b8a6;
+  --supercup: #a855f7;
   --radius: 16px;
   --shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.9);
 }
@@ -92,6 +93,7 @@ body {
 .dot-laliga { background: var(--laliga); }
 .dot-ucl { background: var(--ucl); }
 .dot-afc { background: var(--afc); }
+.dot-supercup { background: var(--supercup); }
 .tab-count { margin-left: auto; color: var(--muted); font-size: .78rem; }
 @media (max-width: 640px) { .tab-count { display: none; } }
 
