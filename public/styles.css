@@ -11,6 +11,7 @@
   --ucl: #3b82f6;
   --afc: #14b8a6;
   --supercup: #a855f7;
+  --wc2026: #f59e0b;
   --radius: 16px;
   --shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.9);
 }
@@ -68,6 +69,19 @@ body {
 .btn:hover { border-color: #35506f; background: #1b2839; }
 .btn:active { transform: translateY(1px); }
 .btn-ghost { background: transparent; }
+.btn-install { border-color: #14532d; background: linear-gradient(140deg, #22c55e, #16a34a); color: #06130b; }
+.btn-install:hover { background: linear-gradient(140deg, #4ade80, #22c55e); border-color: #16a34a; }
+.install-tip {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 60; display: flex; align-items: center; gap: 12px;
+  max-width: min(92vw, 440px); padding: 12px 14px;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: var(--shadow); font-size: .88rem;
+}
+.install-tip p { margin: 0; }
+.install-tip[hidden] { display: none; }
+body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
 .btn[disabled] { opacity: .55; cursor: progress; }
 .btn svg { flex: none; }
 .btn.spinning svg { animation: spin 0.9s linear infinite; }
@@ -88,12 +102,13 @@ body {
 .tab:hover { color: var(--text); background: var(--surface); }
 .tab.is-active { color: var(--text); background: var(--surface-2); border-color: var(--line); }
 .dot { width: 8px; height: 8px; border-radius: 50%; }
-.dot-all { background: linear-gradient(120deg, var(--pl), var(--laliga), var(--ucl), var(--afc)); }
+.dot-all { background: linear-gradient(120deg, var(--pl), var(--laliga), var(--ucl), var(--wc2026), var(--afc), var(--supercup)); }
 .dot-pl { background: var(--pl); }
 .dot-laliga { background: var(--laliga); }
 .dot-ucl { background: var(--ucl); }
 .dot-afc { background: var(--afc); }
 .dot-supercup { background: var(--supercup); }
+.dot-wc2026 { background: var(--wc2026); }
 .tab-count { margin-left: auto; color: var(--muted); font-size: .78rem; }
 @media (max-width: 640px) { .tab-count { display: none; } }
 

@@ -39,7 +39,7 @@ test('GET /api/health reports the supported leagues', async () => {
   assert.equal(res.status, 200);
   const body = await res.json();
   assert.equal(body.ok, true);
-  assert.deepEqual(body.leagues.sort(), ['afc', 'laliga', 'pl', 'supercup', 'ucl']);
+  assert.deepEqual(body.leagues.sort(), ['afc', 'laliga', 'pl', 'supercup', 'ucl', 'wc2026']);
 });
 
 test('GET /api/highlights returns parsed, de-duplicated clips', async () => {
@@ -106,4 +106,26 @@ test('GET /api/standings rejects an unknown league', async () => {
   const res = await fetch(`${base}/api/standings?league=seriea`);
   assert.equal(res.status, 400);
   assert.equal((await res.json()).error, 'unknown_league');
+});
+
+test('the installable app assets are served', async () => {
+  const manifestRes = await fetch(`${base}/manifest.webmanifest`);
+  assert.equal(manifestRes.status, 200);
+  const manifest = await manifestRes.json();
+  assert.equal(manifest.name, 'MatchDay Highlights');
+  assert.equal(manifest.display, 'standalone');
+  assert.ok(manifest.icons.some((i) => i.sizes === '192x192'));
+  assert.ok(manifest.icons.some((i) => i.sizes === '512x512'));
+
+  const swRes = await fetch(`${base}/sw.js`);
+  assert.equal(swRes.status, 200);
+  assert.match(swRes.headers.get('content-type') || '', /javascript/);
+
+  const iconRes = await fetch(`${base}/icons/icon-192.png`);
+  assert.equal(iconRes.status, 200);
+  assert.match(iconRes.headers.get('content-type') || '', /image\/png/);
+
+  const home = await (await fetch(`${base}/`)).text();
+  assert.match(home, /rel="manifest"/);
+  assert.match(home, /name="theme-color"/);
 });

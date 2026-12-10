@@ -170,3 +170,22 @@ test('dedupe keeps a single item with a scoreless title once', () => {
   const single = video({ title: 'Arsenal v Chelsea | Premier League Highlights' });
   assert.equal(dedupe([single]).length, 1);
 });
+
+test('isHighlight keeps extended 2026 World Cup highlights only', () => {
+  const base = { channel: 'FIFA', durationSeconds: 600, publishedMinutesAgo: 60 * 24 * 30 };
+  // Extended cuts of 2026 finals matches.
+  assert.equal(isHighlight({ ...base, title: 'Spain v Austria | All Goals & EXTENDED HIGHLIGHTS | 2026 FIFA World Cup' }, 'wc2026'), true);
+  assert.equal(isHighlight({ ...base, title: '10 Minutes Of Drama! | Brazil v Japan | 2026 FIFA World Cup Highlights' }, 'wc2026'), true);
+  assert.equal(isHighlight({ ...base, title: 'The Greatest World Cup FINAL Ever?', publishedMinutesAgo: 60 * 24 * 180 }, 'wc2026'), true);
+  // No year in the title, but uploaded around the tournament.
+  assert.equal(isHighlight({ ...base, title: 'World Cup extended highlights' }, 'wc2026'), true);
+  // The ~2-minute short highlights of the same matches are not extended cuts.
+  assert.equal(isHighlight({ ...base, title: 'Highlights | Spain 4-0 Saudi Arabia | FIFA World Cup 2026', durationSeconds: 132 }, 'wc2026'), false);
+  // Other editions, youth tournaments, qualifiers and goal compilations.
+  assert.equal(isHighlight({ ...base, title: 'Argentina 3-3 France | Extended Highlights | FIFA World Cup 2022' }, 'wc2026'), false);
+  assert.equal(isHighlight({ ...base, title: 'France v Italy | Semi-Final | HIGHLIGHTS | FIFA U-17 World Cup 2026', durationSeconds: 120 }, 'wc2026'), false);
+  assert.equal(isHighlight({ ...base, title: '2026 World Cup Qualifiers extended highlights' }, 'wc2026'), false);
+  assert.equal(isHighlight({ ...base, title: 'ALL GOALS | Quarter-Finals To Final | FIFA World Cup 2026', durationSeconds: 2041 }, 'wc2026'), false);
+  // A no-year upload from long after the tournament is not kept.
+  assert.equal(isHighlight({ ...base, title: 'World Cup extended highlights', publishedMinutesAgo: 60 * 24 * 400 }, 'wc2026'), false);
+});

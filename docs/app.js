@@ -55,23 +55,29 @@ const el = {
   statsToggle: document.getElementById('statsToggle'),
   statChips: document.getElementById('statChips'),
   statsBody: document.getElementById('statsBody'),
+  install: document.getElementById('install'),
+  installTip: document.getElementById('installTip'),
+  installTipText: document.getElementById('installTipText'),
+  installTipClose: document.getElementById('installTipClose'),
 };
 
-const LEAGUE_ORDER = ['pl', 'laliga', 'ucl', 'afc', 'supercup'];
+const LEAGUE_ORDER = ['pl', 'laliga', 'ucl', 'wc2026', 'afc', 'supercup'];
 const LEAGUE_SHORT = {
   pl: 'Premier League', laliga: 'La Liga', ucl: 'Champions League',
-  afc: 'AFC Asian Cup', supercup: 'UEFA Super Cup',
+  afc: 'AFC Asian Cup', supercup: 'UEFA Super Cup', wc2026: 'World Cup 2026',
 };
-const LEAGUE_BADGE = { pl: 'PL', laliga: 'LaLiga', ucl: 'UCL', afc: 'AFC', supercup: 'SC' };
+const LEAGUE_BADGE = { pl: 'PL', laliga: 'LaLiga', ucl: 'UCL', afc: 'AFC', supercup: 'SC', wc2026: 'WC' };
 // Knockout competitions and single finals have no league table to show.
-const CUP_LEAGUES = new Set(['afc', 'supercup']);
-const CUP_LABEL = { afc: 'Knockout cup · qualifiers and finals', supercup: 'Two finals · 2019 and the latest' };
+const CUP_LEAGUES = new Set(['afc', 'supercup', 'wc2026']);
+const CUP_LABEL = { afc: 'Knockout cup · qualifiers and finals', supercup: 'Two finals · 2019 and the latest', wc2026: 'Every match · extended highlights' };
 const CUP_NOTE = {
   afc: 'The AFC Asian Cup is a knockout tournament, so there is no league table — the highlights above run from the qualifiers to the finals.',
   supercup: 'The UEFA Super Cup is a single match each August, so there is no table — this tab carries the 2019 final in Istanbul and the most recent one.',
+  wc2026: 'The 2026 World Cup is a tournament, not a league, so there is no table — this tab carries the extended highlights of the finals matches, group stage to the final.',
 };
-// Single finals stay out of the "All" feed, which is for the weekly competitions.
-const STANDALONE_LEAGUES = new Set(['supercup']);
+// Single finals (and the one-off World Cup) stay out of the "All" feed,
+// which is for the weekly competitions.
+const STANDALONE_LEAGUES = new Set(['supercup', 'wc2026']);
 
 const normalize = (text) =>
   text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -396,7 +402,8 @@ function renderStats() {
 
   const group = state.standings?.standings?.[state.league];
   el.statsSource.textContent = CUP_LEAGUES.has(state.league)
-    ? (state.league === 'afc' ? 'Cup competition · no table' : 'Single match · no table')
+    ? (state.league === 'afc' ? 'Cup competition · no table'
+      : state.league === 'wc2026' ? 'Tournament · no table' : 'Single match · no table')
     : state.standings
       ? `${group?.season || state.standings.standings?.pl?.season || ''} table · Wikipedia${group?.stale ? ' · saved copy' : ''}`
       : 'Loading tables…';
@@ -488,5 +495,42 @@ setInterval(() => {
     loadStandings();
   }
 }, 60 * 1000);
+
+// --- Installable app (PWA) -------------------------------------------------
+if ('serviceWorker' in navigator && /^https?:\/\//.test(location.protocol)) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => { /* offline cache is a bonus */ });
+  });
+}
+
+let deferredInstall = null;
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches
+  || window.navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  deferredInstall = event;
+  if (!isStandalone) el.install.hidden = false;
+});
+window.addEventListener('appinstalled', () => { el.install.hidden = true; });
+
+if (el.install) {
+  el.install.addEventListener('click', async () => {
+    if (deferredInstall) {
+      deferredInstall.prompt();
+      await deferredInstall.userChoice.catch(() => null);
+      deferredInstall = null;
+      el.install.hidden = true;
+      return;
+    }
+    el.installTipText.textContent = isIOS
+      ? 'Install MatchDay: tap Share, then “Add to Home Screen”.'
+      : 'Install MatchDay: open your browser menu (⋮) and choose “Install app” or “Add to Home screen”.';
+    el.installTip.hidden = false;
+  });
+  el.installTipClose?.addEventListener('click', () => { el.installTip.hidden = true; });
+  if (!isStandalone && isIOS) el.install.hidden = false;
+}
 
 load();

@@ -1,6 +1,6 @@
 # MatchDay Highlights
 
-One feed for Premier League, La Liga, UEFA Champions League and AFC Asian Cup match highlights, plus the 2019 and latest UEFA Super Cup finals.
+One feed for Premier League, La Liga, UEFA Champions League and AFC Asian Cup match highlights, plus the 2019 and latest UEFA Super Cup finals and the extended highlights of the 2026 FIFA World Cup.
 
 MatchDay collects recent highlights posted on YouTube by the competitions, the
 clubs and the broadcasters, then plays them in the official YouTube embed
@@ -51,6 +51,15 @@ Two shapes, same UI:
   Asian Cup, plus an "All" tab sorted by recency. The Asian Cup feed mixes the
   qualifiers with the finals: it is a knockout cup played every few years, so
   the latest edition stays until the next one, and it has no league table.
+- **World Cup 2026 tab**: the extended (~10-minute) highlights of the 2026
+  FIFA World Cup finals matches, searched stage by stage and group by group
+  (the ~2-minute short cuts, other editions, youth tournaments, qualifiers and
+  goal compilations are left out). It is a tournament played once every four
+  years, so it has no table and stays out of the "All" feed.
+- **Installable app (PWA)**: tap **Install app** (or your browser's
+  "Add to Home screen") to put MatchDay on the home screen with its own icon.
+  It opens full-screen like a native app and keeps working offline from the
+  last loaded clips and tables (`sw.js` + `manifest.webmanifest`).
 - **UEFA Super Cup tab**: the two finals you asked for — Istanbul 2019
   (Liverpool 2-2 Chelsea, 5-4 on penalties) and the most recent edition. A single
   match each August, so it has no table and stays out of the "All" feed; the
