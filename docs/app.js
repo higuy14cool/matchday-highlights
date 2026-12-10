@@ -73,7 +73,7 @@ const CUP_LABEL = { afc: 'Knockout cup · qualifiers and finals', supercup: 'Two
 const CUP_NOTE = {
   afc: 'The AFC Asian Cup is a knockout tournament, so there is no league table — the highlights above run from the qualifiers to the finals.',
   supercup: 'The UEFA Super Cup is a single match each August, so there is no table — this tab carries the 2019 final in Istanbul and the most recent one.',
-  wc2026: 'The 2026 World Cup is a tournament, not a league, so there is no table — this tab carries the extended highlights of the finals matches, group stage to the final.',
+  wc2026: 'The 2026 World Cup is a tournament, not a league, so there is no table — this tab carries only FIFA\'s own extended highlights (regional broadcasters\' clips are often blocked in other countries). FIFA\'s site itself: <a href="https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026" target="_blank" rel="noopener">fifa.com World Cup 2026</a>.',
 };
 // Single finals (and the one-off World Cup) stay out of the "All" feed,
 // which is for the weekly competitions.

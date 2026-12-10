@@ -54,8 +54,11 @@ Two shapes, same UI:
 - **World Cup 2026 tab**: the extended (~10-minute) highlights of the 2026
   FIFA World Cup finals matches, searched stage by stage and group by group
   (the ~2-minute short cuts, other editions, youth tournaments, qualifiers and
-  goal compilations are left out). It is a tournament played once every four
-  years, so it has no table and stays out of the "All" feed.
+  goal compilations are left out). Only FIFA's own uploads are kept — regional
+  broadcasters' extended cuts are usually blocked outside their home country;
+  the tab also links to FIFA's own World Cup 2026 page on fifa.com. It is a
+  tournament played once every four years, so it has no table and stays out of
+  the "All" feed.
 - **Installable app (PWA)**: tap **Install app** (or your browser's
   "Add to Home screen") to put MatchDay on the home screen with its own icon.
   It opens full-screen like a native app and keeps working offline from the

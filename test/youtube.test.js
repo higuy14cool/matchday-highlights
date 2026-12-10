@@ -186,6 +186,8 @@ test('isHighlight keeps extended 2026 World Cup highlights only', () => {
   assert.equal(isHighlight({ ...base, title: 'France v Italy | Semi-Final | HIGHLIGHTS | FIFA U-17 World Cup 2026', durationSeconds: 120 }, 'wc2026'), false);
   assert.equal(isHighlight({ ...base, title: '2026 World Cup Qualifiers extended highlights' }, 'wc2026'), false);
   assert.equal(isHighlight({ ...base, title: 'ALL GOALS | Quarter-Finals To Final | FIFA World Cup 2026', durationSeconds: 2041 }, 'wc2026'), false);
+  // Regional broadcasters' cuts are geo-blocked elsewhere, so non-FIFA channels are out.
+  assert.equal(isHighlight({ ...base, channel: 'sportstudio fußball', title: 'Frankreich – England Highlights | Spiel um Platz 3 | 2026 FIFA World Cup' }, 'wc2026'), false);
   // A no-year upload from long after the tournament is not kept.
   assert.equal(isHighlight({ ...base, title: 'World Cup extended highlights', publishedMinutesAgo: 60 * 24 * 400 }, 'wc2026'), false);
 });
